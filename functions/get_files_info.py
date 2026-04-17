@@ -1,4 +1,19 @@
 from os import path, listdir
+from google.genai.types import FunctionDeclaration, Schema, Type
+
+schema_get_files_info = FunctionDeclaration(
+    name="get_files_info",
+    description="Lists files in a specified directory and displays the file size and directory status",
+    parameters=Schema(
+        type=Type.OBJECT,
+        properties={
+            "directory": Schema(
+                type=Type.STRING,
+                description="The directory path to list files from, relative to the working directory (default is the working directory)",
+            ),
+        },
+    ),
+)
 
 
 def get_files_info(working_directory, directory="."):

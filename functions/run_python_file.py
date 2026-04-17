@@ -1,5 +1,29 @@
 from os import path
 from subprocess import TimeoutExpired, run
+from google.genai.types import FunctionDeclaration, Schema, Type
+
+
+schema_run_python_file = FunctionDeclaration(
+    name="run_python_file",
+    description="Runs the python file at the file path with the supplied arguments (default is None)",
+    parameters=Schema(
+        type=Type.OBJECT,
+        properties={
+            "file_path": Schema(
+                type=Type.STRING,
+                description="The file path of the python file to execute.",
+            ),
+            "args": Schema(
+                default=[],
+                type=Type.ARRAY,
+                description="Array of strings added to Python Execution or None",
+                items=Schema(
+                    type=Type.STRING, description="An argument for the Python Execution"
+                ),
+            ),
+        },
+    ),
+)
 
 
 def run_python_file(working_directory, file_path, args=None):

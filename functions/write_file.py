@@ -1,4 +1,24 @@
 from os import path, makedirs
+from google.genai.types import FunctionDeclaration, Schema, Type
+
+
+schema_write_file = FunctionDeclaration(
+    name="write_file",
+    description="Write the content to the file at the provided path (default is to open existing file and overwrite)",
+    parameters=Schema(
+        type=Type.OBJECT,
+        properties={
+            "file_path": Schema(
+                type=Type.STRING,
+                description="The file path of the python file to execute.",
+            ),
+            "content": Schema(
+                type=Type.STRING,
+                description="The content to write to file",
+            ),
+        },
+    ),
+)
 
 
 def write_file(working_directory, file_path, content):

@@ -1,10 +1,25 @@
 from os import path
 from config import MAX_READ_CHARS
+from google.genai.types import FunctionDeclaration, Schema, Type
+
+schema_get_file_content = FunctionDeclaration(
+    name="get_file_content",
+    description="Gets the contents of the file at file_path",
+    parameters=Schema(
+        type=Type.OBJECT,
+        properties={
+            "file_path": Schema(
+                type=Type.STRING,
+                description="The file_path to open for reading",
+            ),
+        },
+    ),
+)
 
 
 def get_file_content(working_directory, file_path):
     if not path.isdir(working_directory):
-        return f'Error: "{working_directory} supplied is not a directory, user error."'
+        return f'Error: "{working_directory} supplied is not a direcotry, user error."'
 
     # Validate directory is a subdir
     working_dir_abs = path.abspath(working_directory)
@@ -23,9 +38,5 @@ def get_file_content(working_directory, file_path):
 
     # Valid file
     with open(target_filepath, "r") as in_f:
-        content = in_f.read(MAX_READ_CHARS)
-
-        if in_f.read(1):
-            content += f'[...File "{target_filepath}" truncated at {MAX_READ_CHARS} characters]'
-
-        return content
+        contents = in_f.read(MAX_READ_CHARS)
+    return contents
