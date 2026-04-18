@@ -1,4 +1,4 @@
-from prompts import system_prompt
+from config.prompts import system_prompt
 from google import genai
 from google.genai import types
 from functions.call_function import setup_tool, call_function
