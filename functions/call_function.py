@@ -47,7 +47,7 @@ def call_function(function_call: FunctionCall, verbose=False) -> Content:
 
     # TODO: Remind yourself of the working_directory
     args = dict(function_call.args) if function_call.args else {}
-    args.update({"working_directory": "calculator"})
+    args.update({"working_directory": "functions"})
 
     function_result = function_map[function_name](**args)
 

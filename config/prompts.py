@@ -1,3 +1,5 @@
+# The purpose of the system prompt is to prime the AI agent to understand it's purpose.
+
 system_prompt = """
 You are a helpful AI coding agent.
 

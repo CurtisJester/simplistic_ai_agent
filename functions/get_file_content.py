@@ -1,5 +1,5 @@
 from os import path
-from config import MAX_READ_CHARS
+from config.config import MAX_READ_CHARS
 from google.genai.types import FunctionDeclaration, Schema, Type
 
 schema_get_file_content = FunctionDeclaration(
