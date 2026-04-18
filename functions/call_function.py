@@ -24,7 +24,7 @@ function_map = {
 }
 
 
-def call_function(function_call: FunctionCall, verbose=False):
+def call_function(function_call: FunctionCall, verbose=False) -> Content:
     if verbose:
         print(f"Calling function: {function_call.name}({function_call.args})")
     else:
@@ -45,6 +45,7 @@ def call_function(function_call: FunctionCall, verbose=False):
     if function_name not in function_map:
         return default_failure
 
+    # TODO: Remind yourself of the working_directory
     args = dict(function_call.args) if function_call.args else {}
     args.update({"working_directory": "calculator"})
 

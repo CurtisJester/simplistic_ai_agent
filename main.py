@@ -1,13 +1,13 @@
-import os
-from re import A
-from typing import Optional
 from prompts import system_prompt
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from pathlib import Path
-from argparse import ArgumentParser
 from functions.call_function import setup_tool, call_function
+
+# Non project import
+from argparse import ArgumentParser
+from dotenv import load_dotenv
+from time import sleep
+import os
 
 
 def parse_args():
@@ -32,54 +32,103 @@ def setup_client() -> genai.Client:
 def prompt_model(
     client: genai.Client,
     messages: list[types.Content],
-    available_functions: types.Tool,
+    func_list: types.Tool,
 ) -> types.GenerateContentResponse:
     resp = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
         config=types.GenerateContentConfig(
-            system_instruction=system_prompt, tools=[available_functions]
+            system_instruction=system_prompt, tools=[func_list]
         ),
     )
     return resp
 
 
 def display(prompt: str, response: types.GenerateContentResponse, verbose: bool):
-    metadata = response.usage_metadata
-    if verbose:
-        print("User prompt: ", prompt)
-        print("Prompt tokens: ", metadata.prompt_token_count)
-        print("Response tokens: ", metadata.candidates_token_count)
 
     function_calls = response.function_calls
     if not function_calls:
         print(response.text)
         return
 
-    for function_call in function_calls:
-        print(f"Calling function: {function_call.name}({function_call.args})")
-        function_call_result = call_function(function_call)
-        if not function_call_result.parts:
-            raise Exception("Error: Parts is not returned from call_function")
-
-        if len(function_call_result.parts) == 0:
-            raise Exception("Error: Parts len is 0 from returned call_function")
-
-        if function_call_result.parts[0].function_response is None:
-            raise Exception("Error: Function_response is None on function_call_result")
-
-        print(f"-> {function_call_result.parts[0].function_response.response}")
+    ## Refactor area
 
 
-## Begins
-args = parse_args()
-debug_file = Path(Path.home() / "Code" / "ai_agent" / "debug.json")
-client = setup_client()
-## Var init
-messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
-available_functions = setup_tool()
+def perform_function_call():
+    pass
 
-response = prompt_model(client, messages, available_functions)
-display(args.user_prompt, response, args.verbose)
 
-exit()
+##################
+def agentic_loop():
+
+    ## Begins
+    args = parse_args()
+    user_prompt = args.user_prompt
+    verbose = args.verbose
+
+    ## Var init
+    available_functions = setup_tool()
+    messages = [types.Content(role="user", parts=[types.Part(text=user_prompt)])]
+    client = setup_client()
+
+    ## Loops
+    for _ in range(20):
+        response = prompt_model(client, messages, available_functions)
+
+        candidates = response.candidates
+        if not candidates:
+            raise Exception("Error: Candidates from response is None")
+
+        for candidate in candidates:
+            messages.append(candidate.content)
+
+        metadata = response.usage_metadata
+        function_calls = response.function_calls
+
+        if verbose:
+            print("User prompt: ", user_prompt)
+            print("Prompt tokens: ", metadata.prompt_token_count)
+            print("Response tokens: ", metadata.candidates_token_count)
+
+        ## EXIT FUNC WHEN NO FUNC_CALLS
+        if not function_calls:
+            print(response.text)
+            return
+
+        functions_responses = []
+        for function_call in function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_result = call_function(function_call)
+            if not function_call_result.parts:
+                raise Exception("Error: Parts is not returned from call_function")
+
+            if len(function_call_result.parts) == 0:
+                raise Exception("Error: Parts len is 0 from returned call_function")
+
+            if function_call_result.parts[0].function_response is None:
+                raise Exception(
+                    "Error: Function_response is None on function_call_result"
+                )
+
+            response = function_call_result.parts[0].function_response.response
+
+            functions_responses.append(function_call_result.parts[0])
+            # print(f"-> {response}")
+
+        messages.append(types.Content(role="user", parts=functions_responses))
+        # Rate limiting tool
+        print("sleeping", end="")
+        for _ in range(20):
+            print(".", end="")
+            sleep(1)
+        print("")
+    ## Error if below executes
+    print(
+        "The model has iterated on this more than 20 times, so we are exiting in error..."
+    )
+    exit(1)
+
+
+if __name__ == "__main__":
+    agentic_loop()
+    exit()
